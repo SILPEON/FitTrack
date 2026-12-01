@@ -13,6 +13,7 @@ import { CalendarDays, Dumbbell, Flame, Map as MapIcon, UserRound, type LucideIc
 import { GradientDefs, Ico } from './icons';
 import { RestBar } from './RestBar';
 import { applyTheme, savedTheme } from './theme';
+import { syncLibrary } from './db';
 
 type TabKey = 'history' | 'routes' | 'training' | 'metabolism' | 'profile';
 
@@ -58,6 +59,8 @@ render(<App />, document.getElementById('app')!);
 navigator.storage?.persist?.().catch(() => {});
 // Restore a recording that was interrupted (app closed or reloaded mid-run).
 recorder.restore();
+// Add new built-in exercises and refresh their equipment text.
+syncLibrary().catch(() => {});
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

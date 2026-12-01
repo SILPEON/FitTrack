@@ -117,7 +117,7 @@ export function NextUpCard({ onStart }: { onStart: (workoutId: number) => void }
 }
 
 /** Label for the implement an exercise uses, with its fixed weight (e.g. "Barbell · 32,5 kg"). */
-export function equipmentTag(name: string, equipment: string, gear: Gear): { text: string; bodyweight: boolean; band: boolean } {
+export function equipmentTag(name: string, equipment: string, gear: Gear): { text: string; bodyweight: boolean; band: boolean; bands?: string[]; rig?: string } {
   const lib = LIBRARY.find((l) => l.name === name);
   const load = lib?.load ?? (/barbell/i.test(equipment) ? 'bar' : /dumbbell/i.test(equipment) ? 'db' : /kettlebell/i.test(equipment) ? 'kb'
     : /band|cable/i.test(equipment) ? 'band' : /bodyweight|pull-up|ab wheel/i.test(equipment) ? 'bw' : null);
@@ -126,7 +126,10 @@ export function equipmentTag(name: string, equipment: string, gear: Gear): { tex
     case 'bar': return { text: `Barbell · ${fmt(gear.barKg + SETUP.barPlates)} kg`, bodyweight: false, band: false };
     case 'db': return { text: `${/dumbbells/i.test(eq) ? '2 × Dumbbell' : 'Dumbbell'} · ${fmt(gear.handleKg + SETUP.dbPlates)} kg`, bodyweight: false, band: false };
     case 'kb': return { text: 'Kettlebell · 5 kg', bodyweight: false, band: false };
-    case 'band': return { text: /pull-up bar/i.test(eq) ? 'Band on pull-up bar' : 'Resistance band', bodyweight: false, band: true };
+    case 'band': {
+      const bands = bandColors(lib?.band);
+      return { text: lib?.band ? `${lib.band} band` : 'Resistance band', bodyweight: false, band: true, bands, rig: lib?.rig };
+    }
     case 'ankle': return { text: 'Bodyweight (+ 1 kg ankle weights)', bodyweight: true, band: false };
     case 'bw': return { text: 'Bodyweight', bodyweight: true, band: false };
     default: return { text: equipment, bodyweight: false, band: false };
@@ -145,6 +148,14 @@ export function CueSteps({ cue }: { cue: string }) {
     </div>
   );
 }
+
+/** Band colours named in a band spec like 'Red → Black' (lowercase, in order). */
+export const bandColors = (spec?: string) => (spec ?? '').toLowerCase().match(/yellow|red|black|purple|green/g) ?? [];
+
+/** Coloured dots for the band(s) of an exercise. */
+export const BandDots = ({ colors }: { colors: string[] }) => (
+  <span class="band-dots">{colors.map((c) => <i class={`band-dot band-${c}`} />)}</span>
+);
 
 // ---------- Plans list ----------
 

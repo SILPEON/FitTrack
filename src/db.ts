@@ -88,6 +88,19 @@ db.on('populate', (tx) => {
   tx.table('foods').bulkAdd(FOODS.map(([name, kcal, protein, carbs, fat, fiber]) => ({ name, kcal, protein, carbs, fat, fiber, custom: false })));
 });
 
+/** Keeps the built-in plan exercises in the library current: adds new ones and refreshes their equipment text. */
+export async function syncLibrary() {
+  const all = await db.exercises.toArray();
+  const byName = new Map(all.map((e) => [e.name, e]));
+  const add: Omit<Exercise, 'id'>[] = [];
+  for (const l of LIBRARY) {
+    const e = byName.get(l.name);
+    if (!e) add.push({ name: l.name, muscle: l.group, equipment: l.equipment, custom: false });
+    else if (!e.custom && e.equipment !== l.equipment) await db.exercises.update(e.id, { equipment: l.equipment });
+  }
+  if (add.length) await db.exercises.bulkAdd(add as Exercise[]);
+}
+
 // ---------- Profile ----------
 
 export type Sex = 'male' | 'female';

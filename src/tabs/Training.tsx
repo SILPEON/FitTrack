@@ -4,13 +4,13 @@ import { fmt, fmtDate, fmtDuration, oneRepMax, toLocalInput } from '../calc';
 import { ActionSheet, ActionRow, Empty, LineChart, NumberInput, Page, Row, Section, Sheet, useLive, useNav } from '../ui';
 import { BookOpen, Dumbbell, Ellipsis, Plus, SearchX, Trash, X } from 'lucide-preact';
 import { Ico } from '../icons';
-import { CueSteps, NextUpCard, PlansScreen, equipmentTag, getGear, normalise } from './Plans';
+import { BandDots, CueSteps, NextUpCard, PlansScreen, equipmentTag, getGear, normalise } from './Plans';
 import { BodyMap, IntensityLegend } from '../bodymap';
 import { KegelCard } from './Kegel';
 import { YogaCard } from './Yoga';
 import { BreathingCard } from './Breathing';
 import { DEFAULT_GEAR, LIBRARY, benchAngle, type Muscle } from '../plans';
-import { Angle, Check, NotebookPen, PenLine, ChevronDown, ChevronUp, CircleCheck, ClipboardList, Info, Medal, PersonStanding, Timer, Trophy } from 'lucide-preact';
+import { Angle, Check, Link2, NotebookPen, PenLine, ChevronDown, ChevronUp, CircleCheck, ClipboardList, Info, Medal, PersonStanding, Timer, Trophy } from 'lucide-preact';
 import { restTimer } from '../restTimer';
 
 export const useExerciseMap = () => {
@@ -183,7 +183,7 @@ export function WorkoutScreen({ id }: { id: number }) {
         const isOpen = current === ei;
         const doneSets = entry.sets.filter((x) => x.done).length;
         const bench = ex ? benchAngle(ex.name) : undefined;
-        const kgPlaceholder = tag.bodyweight ? 'bodyweight' : tag.band ? 'band' : '0';
+        const kgPlaceholder = tag.bodyweight ? 'bodyweight' : tag.band ? (tag.bands?.[0] ? `${tag.bands[0]} band` : 'band') : '0';
         return (
           <section class="section" id={`ex-${id}-${ei}`} key={ei}>
             <div class={`card ex-card ${isOpen ? 'open' : ''} ${entry.done ? 'is-done' : ''}`}>
@@ -204,7 +204,8 @@ export function WorkoutScreen({ id }: { id: number }) {
               {isOpen && (
                 <div class="ex-body">
                   <div class="target-line">
-                    <span class="pill equip-pill"><Ico icon={tag.bodyweight ? PersonStanding : Dumbbell} size={13} />{tag.text}</span>
+                    <span class="pill equip-pill">{tag.bands?.length ? <BandDots colors={tag.bands} /> : <Ico icon={tag.bodyweight ? PersonStanding : Dumbbell} size={13} />}{tag.text}</span>
+                    {tag.rig && <span class="pill equip-pill"><Ico icon={Link2} size={13} />{tag.rig}</span>}
                     {bench && <span class="pill equip-pill"><Ico icon={Angle} size={13} />{bench}</span>}
                     <button class={`pill tappable-pill ${entry.userNote?.trim() ? 'has-note' : ''}`} aria-expanded={noteFor === ei || !!entry.userNote}
                       onClick={() => setNoteFor(noteFor === ei ? null : ei)}><Ico icon={NotebookPen} size={13} />Notes</button>
