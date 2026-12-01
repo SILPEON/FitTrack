@@ -94,6 +94,23 @@ export const ROUTINES: Routine[] = [
     ],
   },
   {
+    id: 'foot-arches', name: 'Strong Foot Arches', kind: 'Pilates',
+    purpose: 'Strengthens the small muscles under the foot and the tibialis posterior that hold the arch up. The "short foot" exercise has the best evidence: in trials with flexible flat feet it raised the arch within 4–6 weeks of near-daily practice. Barefoot on the mat. Painful or stiff flat feet that do not change shape when you stand on tiptoe should be checked by a doctor or podiatrist first.',
+    poses: [
+      { name: 'Toe Yoga', secs: 45, cue: 'Sit on the bench, bare feet flat. Lift only the big toes while the other toes stay down, then press the big toes down and lift the other four. Alternate slowly; the arch must not collapse.' },
+      { name: 'Short Foot, Seated', secs: 40, sides: true, cue: 'Sit, foot flat. Without curling the toes, pull the ball of the big toe towards the heel so the arch lifts into a dome. Hold 5 s, relax 2 s, repeat. Toes stay long and relaxed.' },
+      { name: 'Towel Scrunch', secs: 30, sides: true, props: 'Towel', cue: 'Sit with the towel flat under your foot. Pull it towards you by gripping with the toes, heel stays on the floor. Spread the toes wide before each grip.' },
+      { name: 'Pilates Foot Articulation', secs: 40, cue: 'Sit tall, legs straight. Point the ankle first, then curl the toes; flex the toes back first, then pull the ankle up. Slow and in that order, both feet together.' },
+      { name: 'Short Foot, Standing', secs: 40, sides: true, cue: 'Stand with your weight on one foot, knee soft. Make the dome: ball of the big toe pulled towards the heel, toes relaxed, arch lifted. Hold 5 s, relax, repeat. Knee stays over the second toe.' },
+      { name: 'Heel Raise, Ankles Together', secs: 45, props: 'Yoga block', cue: 'Stand with the balls of both feet on the edge of the yoga block, heels touching. Rise up onto the big-toe side and keep the heels pressed together (imagine squeezing a ball between them), 2 s up, 3 s down. Ankles must not roll outwards.' },
+      { name: 'Single-Leg Heel Raise', secs: 40, sides: true, props: 'Yoga block', cue: 'Ball of one foot on the edge of the yoga block, hold the wall lightly. Rise as high as you can over the big toe, lower slowly below the block level. Keep the arch domed.' },
+      { name: 'Banded Foot Inversion', secs: 35, sides: true, props: 'Yellow band', cue: 'Sit with legs straight. Loop the yellow band around the front of one foot and hold the other end out to the side of that foot. Turn the sole inwards and slightly down against the band, then return slowly. Only the foot moves, the knee stays still.' },
+      { name: 'Single-Leg Balance with Short Foot', secs: 30, sides: true, cue: 'Stand on one foot, hold the arch dome and keep the knee soft and over the toes. Too easy: close your eyes or stand on the folded mat.' },
+      { name: 'Kneeling Toe Stretch', secs: 40, cue: 'Kneel and tuck all toes under, then sit back onto your heels to stretch the sole and toes. Hands on the floor to take weight off if it is too intense.' },
+      { name: 'Blackroll: Sole of the Foot', secs: 30, sides: true, props: 'Blackroll', cue: 'Stand or sit, foot on the roller. Roll slowly from the heel to the ball of the foot with gentle pressure, pausing on tender spots.' },
+    ],
+  },
+  {
     id: 'blackroll', name: 'Blackroll Recovery', kind: 'Recovery',
     purpose: 'Self-massage after training. Slow rolling, pause on tender spots, never on joints or the lower back.',
     poses: [

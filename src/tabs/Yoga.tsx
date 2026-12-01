@@ -35,7 +35,8 @@ export function YogaCard() {
   const [playing, setPlaying] = useState<Routine | null>(null);
   const active = program && !program.done;
   const scale = active ? scaleFor(program.week) : 1;
-  const ids = active ? PROGRAM.schedule[(new Date().getDay() + 6) % 7] : ['legs-daily', 'hamstrings'];
+  // Today's program sessions (or two defaults), plus the short daily foot-arch routine.
+  const ids = [...(active ? PROGRAM.schedule[(new Date().getDay() + 6) % 7] : ['legs-daily', 'hamstrings']), 'foot-arches'];
   const done = new Set(sessions.map((s) => s.routineId));
   return (
     <Section title="Pilates" icon={Flower2} strong
