@@ -10,7 +10,7 @@ import { KegelCard } from './Kegel';
 import { YogaCard } from './Yoga';
 import { BreathingCard } from './Breathing';
 import { DEFAULT_GEAR, LIBRARY, benchAngle, type Muscle } from '../plans';
-import { Angle, Check, Link2, NotebookPen, PenLine, ChevronDown, ChevronUp, CircleCheck, ClipboardList, Info, Medal, PersonStanding, Timer, Trophy } from 'lucide-preact';
+import { Angle, Check, History as HistoryIcon, Link2, NotebookPen, PenLine, ChevronDown, ChevronUp, CircleCheck, ClipboardList, Info, Medal, PersonStanding, Timer, Trophy } from 'lucide-preact';
 import { restTimer } from '../restTimer';
 
 export const useExerciseMap = () => {
@@ -20,7 +20,34 @@ export const useExerciseMap = () => {
 
 export const volume = (w: Workout) => w.entries.reduce((t, e) => t + e.sets.reduce((s, x) => s + x.reps * x.weight, 0), 0);
 export const setCount = (w: Workout) => w.entries.reduce((t, e) => t + e.sets.length, 0);
-const summary = (e: WorkoutEntry) => e.sets.map((s) => `${s.side ? s.side + ' ' : ''}${s.reps}×${s.weight ? `${fmt(s.weight)} kg` : 'BW'}`).join(', ');
+const setLoad = (s: SetEntry) => (s.band && s.band !== 'none' ? `${s.band} band` : s.weight ? `${fmt(s.weight)} kg` : 'BW');
+const summary = (e: WorkoutEntry) => e.sets.map((s) => `${s.side ? s.side + ' ' : ''}${s.reps}×${setLoad(s)}`).join(', ');
+
+/** Earlier entries of the same exercise, newest first. */
+function previousEntries(all: Workout[], exerciseId: number, before: number, excludeId: number | undefined, max: number) {
+  return all.filter((w) => w.id !== excludeId && w.date < before)
+    .flatMap((w) => w.entries.filter((x) => x.exerciseId === exerciseId && x.sets.length).map((e) => ({ w, e })))
+    .sort((a, b) => b.w.date - a.w.date).slice(0, max);
+}
+
+const BAND_OPTIONS = ['yellow', 'red', 'black', 'purple', 'green'];
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Band colour picker for a set: shows the colour, opens the native picker on tap. */
+function BandPicker({ value, assist, onChange }: { value?: string; assist: boolean; onChange: (v: string) => void }) {
+  const v = value ?? (assist ? 'none' : '');
+  return (
+    <label class={`band-pick ${v ? '' : 'empty'}`}>
+      {v && v !== 'none' ? <i class={`band-dot band-${v}`} /> : null}
+      <span>{v === 'none' ? 'No band' : v ? cap(v) : 'Band'}</span>
+      <select value={v} aria-label="Band colour" onChange={(e) => onChange((e.target as HTMLSelectElement).value)}>
+        {!v && <option value="" disabled>Choose band</option>}
+        {assist && <option value="none">No band</option>}
+        {BAND_OPTIONS.map((c) => <option value={c}>{cap(c)}{assist ? ' (help)' : ''}</option>)}
+      </select>
+    </label>
+  );
+}
 
 /** Most recent earlier entry for the same exercise. */
 function previousEntry(all: Workout[], exerciseId: number, before: number, excludeId?: number) {
@@ -41,7 +68,7 @@ export const isInProgress = (w: Workout) => !w.finishedAt && Date.now() - w.date
 /** Creates a new workout from an earlier one (exercises and numbers, not the done marks). */
 export async function repeatWorkout(from?: Workout): Promise<number> {
   const entries: WorkoutEntry[] = from
-    ? from.entries.map((e) => ({ ...structuredClone(e), done: false, userNote: undefined, sets: e.sets.map((x) => ({ reps: x.reps, weight: x.weight, ...(x.side ? { side: x.side } : {}) })) }))
+    ? from.entries.map((e) => ({ ...structuredClone(e), done: false, userNote: undefined, sets: e.sets.map((x) => ({ reps: x.reps, weight: x.weight, ...(x.side ? { side: x.side } : {}), ...(x.band ? { band: x.band } : {}) })) }))
     : [];
   return db.workouts.add({
     date: Date.now(), title: from?.title ?? 'Workout', notes: '', entries,
@@ -111,6 +138,7 @@ export function WorkoutScreen({ id }: { id: number }) {
   const [menuIndex, setMenuIndex] = useState<number | null>(null);
   const [cueFor, setCueFor] = useState<number | null>(null);
   const [noteFor, setNoteFor] = useState<number | null>(null);
+  const [histFor, setHistFor] = useState<number | null>(null);
   /** undefined = automatic (first exercise not yet done), null = all folded. */
   const [openIdx, setOpenIdx] = useState<number | null | undefined>(undefined);
   const [showSummary, setSummary] = useState(false);
@@ -136,7 +164,7 @@ export function WorkoutScreen({ id }: { id: number }) {
     const perSide = LIBRARY.find((l) => l.name === ex.name)?.perSide;
     const fresh: SetEntry[] = perSide ? [{ reps: 10, weight: 0, side: 'L' }, { reps: 10, weight: 0, side: 'R' }] : [{ reps: 10, weight: 0 }];
     // Prefill with last time's sets so you only adjust numbers.
-    const sets = prev ? prev.e.sets.map((x) => ({ reps: x.reps, weight: x.weight, ...(x.side ? { side: x.side } : {}) })) : fresh;
+    const sets = prev ? prev.e.sets.map((x) => ({ reps: x.reps, weight: x.weight, ...(x.side ? { side: x.side } : {}), ...(x.band ? { band: x.band } : {}) })) : fresh;
     const entries = setEntries((en) => en.push({ exerciseId: ex.id, sets }));
     setOpenIdx(entries.length - 1);
     scrollTo(entries.length - 1);
@@ -183,6 +211,9 @@ export function WorkoutScreen({ id }: { id: number }) {
         const isOpen = current === ei;
         const doneSets = entry.sets.filter((x) => x.done).length;
         const bench = ex ? benchAngle(ex.name) : undefined;
+        // Band exercises pick a colour instead of kg; band-assisted ones (pull-ups) pick the helping band.
+        const bandMode: 'load' | 'assist' | null = tag.band ? 'load' : lib?.band ? 'assist' : null;
+        const history = histFor === ei ? previousEntries(all, entry.exerciseId, workout.date, id, 6) : [];
         const kgPlaceholder = tag.bodyweight ? 'bodyweight' : tag.band ? (tag.bands?.[0] ? `${tag.bands[0]} band` : 'band') : '0';
         return (
           <section class="section" id={`ex-${id}-${ei}`} key={ei}>
@@ -209,7 +240,22 @@ export function WorkoutScreen({ id }: { id: number }) {
                     {bench && <span class="pill equip-pill"><Ico icon={Angle} size={13} />{bench}</span>}
                     <button class={`pill tappable-pill ${entry.userNote?.trim() ? 'has-note' : ''}`} aria-expanded={noteFor === ei || !!entry.userNote}
                       onClick={() => setNoteFor(noteFor === ei ? null : ei)}><Ico icon={NotebookPen} size={13} />Notes</button>
+                    {prev && <button class={`pill tappable-pill ${histFor === ei ? 'has-note' : ''}`} aria-expanded={histFor === ei}
+                      onClick={() => setHistFor(histFor === ei ? null : ei)}><Ico icon={HistoryIcon} size={13} />History</button>}
                   </div>
+                  {histFor === ei && (
+                    <div class="ex-history">
+                      {history.map(({ w, e }) => (
+                        <div class="ex-hist-item">
+                          <div class="ex-hist-date">{fmtDate(w.date)} · {w.title || 'Workout'}</div>
+                          <div class="ex-hist-sets">{e.sets.map((x) => (
+                            <span class="ex-hist-set">{x.side ? <small>{x.side}</small> : null}{x.reps} × {x.band && x.band !== 'none' ? <><i class={`band-dot band-${x.band}`} />{cap(x.band)}</> : x.weight ? `${fmt(x.weight)} kg` : 'BW'}</span>
+                          ))}</div>
+                          {e.userNote?.trim() && <div class="ex-hist-note"><Ico icon={NotebookPen} size={12} />{e.userNote.trim()}</div>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {(noteFor === ei || entry.userNote) && (
                     <textarea class="textarea ex-note" rows={2} placeholder="e.g. felt it in the lower back, go lighter next time"
                       value={entry.userNote ?? ''} autoFocus={noteFor === ei && !entry.userNote}
@@ -217,10 +263,8 @@ export function WorkoutScreen({ id }: { id: number }) {
                   )}
                   {entry.note && <div class="hint accent">{entry.note}</div>}
                   {cueFor === ei && lib && <div class="hint cue"><CueSteps cue={lib.cue} />{lib.shoulder && <div class="warn">{lib.shoulder}</div>}</div>}
-                  {prev && <div class="hint">Last time ({fmtDate(prev.w.date)}): {summary(prev.e)}</div>}
-                  {prev?.e.userNote?.trim() && <div class="hint prev-note"><Ico icon={NotebookPen} size={13} />Your note last time: {prev.e.userNote.trim()}</div>}
 
-                  <div class="set-head"><span>Set</span><span>Reps</span><span /><span>kg</span><span>Rest</span><span /></div>
+                  <div class="set-head"><span>Set</span><span>Reps</span><span /><span>{bandMode === 'load' ? 'Band' : bandMode === 'assist' ? 'Help' : 'kg'}</span><span>Rest</span><span /></div>
                   {entry.sets.map((st, si) => {
                     const n = st.side ? entry.sets.slice(0, si + 1).filter((x) => x.side === st.side).length : si + 1;
                     const restSecs = st.side === 'L' ? SWITCH_SIDES_REST : entry.rest ?? DEFAULT_REST;
@@ -229,12 +273,21 @@ export function WorkoutScreen({ id }: { id: number }) {
                         <span class="set-no">{n}{st.side && <small class={`side side-${st.side}`}>{sideLabel[st.side]}</small>}</span>
                         <NumberInput value={st.reps} decimals={false} onChange={(v) => setEntries((en) => { en[ei].sets[si].reps = Math.round(v ?? 0); })} />
                         <span class="times">×</span>
-                        <NumberInput value={st.weight} zeroAsEmpty={tag.bodyweight || tag.band} placeholder={kgPlaceholder}
-                          class={tag.bodyweight || tag.band ? 'bw' : ''}
-                          onChange={(v) => setEntries((en) => { en[ei].sets[si].weight = v ?? 0; })} />
+                        {bandMode ? (
+                          <BandPicker value={st.band ?? (bandMode === 'load' ? tag.bands?.[0] : undefined)} assist={bandMode === 'assist'}
+                            onChange={(b) => setEntries((en) => {
+                              // Changing a set also updates the later sets that used the same band, so one tap covers the exercise.
+                              const old = en[ei].sets[si].band;
+                              en[ei].sets.forEach((x, k) => { if (k === si || (k > si && !x.done && x.band === old)) x.band = b; });
+                            })} />
+                        ) : (
+                          <NumberInput value={st.weight} zeroAsEmpty={tag.bodyweight || tag.band} placeholder={kgPlaceholder}
+                            class={tag.bodyweight || tag.band ? 'bw' : ''}
+                            onChange={(v) => setEntries((en) => { en[ei].sets[si].weight = v ?? 0; })} />
+                        )}
                         <RestButton timerKey={`${id}:${ei}:${si}`} done={!!st.done} seconds={restSecs}
                           label={`${ex?.name ?? 'Exercise'} · ${st.side ? `${sideLabel[st.side]} ${n}${st.side === 'L' ? ' · switch sides' : ''}` : `set ${n}`}`}
-                          onDone={(d) => setEntries((en) => { en[ei].sets[si].done = d; })} />
+                          onDone={(d) => setEntries((en) => { const x = en[ei].sets[si]; x.done = d; if (bandMode === 'load' && !x.band && tag.bands?.[0]) x.band = tag.bands[0]; })} />
                         <button class="icon-btn danger" aria-label={st.side ? 'Delete this left/right pair' : 'Delete set'}
                           onClick={() => setEntries((en) => {
                             const sets = en[ei].sets;
@@ -253,8 +306,8 @@ export function WorkoutScreen({ id }: { id: number }) {
                     if (last?.side) {
                       const l = [...sets].reverse().find((x) => x.side === 'L') ?? last;
                       const r = [...sets].reverse().find((x) => x.side === 'R') ?? last;
-                      sets.push({ reps: l.reps, weight: l.weight, side: 'L' }, { reps: r.reps, weight: r.weight, side: 'R' });
-                    } else sets.push(last ? { reps: last.reps, weight: last.weight } : { reps: 10, weight: 0 });
+                      sets.push({ reps: l.reps, weight: l.weight, side: 'L', ...(l.band ? { band: l.band } : {}) }, { reps: r.reps, weight: r.weight, side: 'R', ...(r.band ? { band: r.band } : {}) });
+                    } else sets.push(last ? { reps: last.reps, weight: last.weight, ...(last.band ? { band: last.band } : {}) } : { reps: 10, weight: 0 });
                   })} />
                   <div class="ex-done-wrap">
                     {entry.done

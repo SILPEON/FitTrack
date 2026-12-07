@@ -6,7 +6,11 @@ export const MUSCLES = ['Glutes', 'Quads', 'Chest', 'Shoulders', 'Neck', 'Biceps
   'Hamstrings', 'Forearms', 'Calves', 'Full Body'] as const;
 
 export interface Exercise { id: number; name: string; muscle: string; equipment: string; custom: boolean }
-export interface SetEntry { reps: number; weight: number; done?: boolean; side?: 'L' | 'R' }
+export interface SetEntry {
+  reps: number; weight: number; done?: boolean; side?: 'L' | 'R';
+  /** Resistance band colour used for this set (band exercises), or 'none' for band-assisted moves done without one. */
+  band?: string;
+}
 export interface WorkoutEntry {
   exerciseId: number; sets: SetEntry[];
   /** Set when the workout was started from a plan. */

@@ -560,3 +560,20 @@ select { border: 0; background: var(--fill); border-radius: 9px; padding: 6px 10
 .band-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1.5px rgba(255,255,255,.55); }
 .band-yellow { background: #f5c814; } .band-red { background: #e3262d; } .band-black { background: #111; }
 .band-purple { background: #7d3fd8; } .band-green { background: #1f9a4e; }
+
+/* Band picker in a set row */
+.band-pick { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 10px; background: var(--fill); font-weight: 650; font-size: 15px; }
+.band-pick.empty { color: var(--sub); font-weight: 500; }
+.band-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; -webkit-appearance: none; appearance: none; border: 0; }
+.set-row.set-done .band-pick { background: color-mix(in srgb, var(--p6) 14%, var(--fill)); }
+/* Exercise history panel */
+.ex-history { margin: 4px 16px 8px; padding: 4px 12px; border-radius: 12px; background: var(--fill); }
+.ex-hist-item { padding: 8px 0; }
+.ex-hist-item + .ex-hist-item { border-top: 0.5px solid var(--sep); }
+.ex-hist-date { font-size: 12.5px; color: var(--sub); margin-bottom: 4px; }
+.ex-hist-sets { display: flex; flex-wrap: wrap; gap: 5px; }
+.ex-hist-set { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; background: var(--card); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ex-hist-set small { font-size: 10px; font-weight: 700; color: var(--sub); }
+.ex-hist-set .band-dot { width: 9px; height: 9px; }
+.ex-hist-note { display: flex; gap: 5px; align-items: flex-start; margin-top: 5px; font-size: 13px; color: var(--text); }
+.ex-hist-note .ico { margin-top: 2px; color: var(--accent); }

@@ -42,7 +42,9 @@ export async function startPlanDay(plan: Plan, day: PlanDay): Promise<number> {
     const rows = ex.perSide ? item.sets * 2 : item.sets;
     const sets: SetEntry[] = Array.from({ length: rows }, (_, k) => {
       const p = prev?.sets[Math.min(k, prev.sets.length - 1)];
-      const base = p ? { reps: p.reps, weight: p.weight } : { ...fresh };
+      const firstBand = bandColors(ex.band)[0];
+      const band = p?.band ?? firstBand;
+      const base = { ...(p ? { reps: p.reps, weight: p.weight } : { ...fresh }), ...(band ? { band } : {}) };
       return ex.perSide ? { ...base, side: k % 2 === 0 ? 'L' : 'R' } : base;
     });
     entries.push({
