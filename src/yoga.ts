@@ -51,6 +51,25 @@ export const ROUTINES: Routine[] = [
     ],
   },
   {
+    id: 'posture-fix', name: 'Posture Fix: Pelvic Tilt & Shoulders', kind: 'Mobility',
+    purpose: 'For anterior pelvic tilt with rounded shoulders. Stretches the hip flexors, quads and chest, and trains the abs, glutes and upper back to hold the pelvis and shoulders in a better position. In small trials, programs like this reduced pelvic tilt by a few degrees and improved forward-shoulder posture over 6–8 weeks of practice 3–5× per week. Most people have some forward pelvic tilt; the goal is control, not a flat back.',
+    poses: [
+      { name: '90/90 Breathing with Pelvic Tuck', secs: 60, props: 'Bench', cue: 'Lie on your back, calves on the bench so hips and knees are bent 90°. Breathe out fully through the mouth while you gently tuck the pelvis so the lower back flattens onto the mat. Breathe in through the nose without losing it. Slow, full breaths.' },
+      { name: 'Pelvic Tilts', secs: 45, cue: 'Lie on your back, knees bent, feet flat. Rock the pelvis: tuck it (lower back flat into the mat), then tilt it forward (small arch). Learn to find and hold the tucked position.' },
+      { name: 'Dead Bug', secs: 60, cue: 'Arms up, legs in tabletop, lower back pressed into the mat. Slowly extend the opposite arm and leg while breathing out, return and switch. The lower back must not lift.' },
+      { name: 'Glute Bridge with Tuck', secs: 60, cue: 'Lie on your back, knees bent. First tuck the pelvis, then push through the heels and lift the hips while keeping the tuck. Squeeze the glutes 3 s at the top. You should feel glutes, not the lower back.' },
+      { name: 'Half-Kneeling Hip Flexor Stretch', secs: 45, sides: true, cue: 'Kneel on one knee on the folded mat, other foot in front. Tuck the pelvis and squeeze the glute of the back leg; the stretch at the front of the hip appears without leaning forward. Reach the arm of the kneeling side up and slightly over.' },
+      { name: 'Couch Stretch', secs: 45, sides: true, props: 'Bench or wall', cue: 'Kneel with the back knee close to the bench (or wall) and the shin resting up against it, front foot forward. Stay upright, tuck the pelvis and squeeze the back glute. Stretches the front of the thigh, which pulls the pelvis forward.' },
+      { name: 'Reverse Crunch', secs: 45, cue: 'On your back, knees bent at 90° in the air, hands by your sides. Curl the pelvis up off the mat by drawing the knees towards the chest with the lower abs, then lower slowly. Small, controlled movement.' },
+      { name: 'Plank with Posterior Tilt', secs: 30, cue: 'Forearm plank. Tuck the pelvis, squeeze glutes and thighs hard, pull the elbows towards the toes. Maximum tension, short hold. Back must not sag.' },
+      { name: 'Blackroll: Thoracic Extension', secs: 60, props: 'Blackroll', cue: 'Roller across the upper back, hands support the head. Extend gently over it, move it a few centimetres, repeat. Not on the lower back.' },
+      { name: 'Doorway Pec Stretch', secs: 45, sides: true, cue: 'Forearm on the door frame, elbow at shoulder height. Step through until the chest stretches. Ribs down, no pain in the front of the shoulder.' },
+      { name: 'Wall Slides with Flat Back', secs: 60, cue: 'Stand with heels a foot from the wall, tuck the pelvis so the lower back touches the wall, head back. Arms in a "W" against the wall, slide up to a "Y" only as far as the lower back and forearms stay on the wall.' },
+      { name: 'Band Face Pull', secs: 45, props: 'Red band, door anchor, 2 handles', cue: 'Door anchor at face height in a closed door, red band with both handles. Pull to your forehead with elbows high, rotate the hands back, hold 1 s. Ribs down, no arching.' },
+      { name: 'Chin Tucks', secs: 45, cue: 'Back against the wall. Draw the chin straight back (double chin) without tilting the head, hold 3 s, release.' },
+    ],
+  },
+  {
     id: 'shoulders', name: 'Posture Reset (Rounded Shoulders)', kind: 'Mobility',
     purpose: 'Opens the chest and strengthens the upper-back muscles that pull the shoulders back. Stretching plus strengthening together is what improves rounded-shoulder posture.',
     poses: [
@@ -161,10 +180,10 @@ export const PROGRAM = {
   /** 0 = Monday … 6 = Sunday */
   schedule: [
     ['legs-daily', 'front-split'],
-    ['legs-daily', 'shoulders'],
+    ['legs-daily', 'posture-fix'],
     ['legs-daily', 'middle-split'],
     ['legs-daily', 'front-split'],
-    ['legs-daily', 'shoulders'],
+    ['legs-daily', 'posture-fix'],
     ['legs-daily', 'middle-split', 'blackroll'],
     ['hamstrings', 'shoulders', 'wind-down'],
   ] as string[][],

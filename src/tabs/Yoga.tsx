@@ -11,7 +11,7 @@ const KIND_ICON: Record<Routine['kind'], LucideIcon> = { Yoga: Flower2, Pilates:
 const routineIcon = (r: Routine) => (r.id === 'wind-down' ? Moon : KIND_ICON[r.kind]);
 const byId = (id: string) => ROUTINES.find((r) => r.id === id)!;
 const SHORT: Record<string, string> = {
-  'legs-daily': 'Legs', 'front-split': 'Front split', 'middle-split': 'Middle split', shoulders: 'Posture',
+  'legs-daily': 'Legs', 'posture-fix': 'Posture', 'front-split': 'Front split', 'middle-split': 'Middle split', shoulders: 'Shoulders',
   hamstrings: 'Hamstrings', 'pilates-core': 'Pilates', blackroll: 'Blackroll', 'wind-down': 'Wind-down',
 };
 
@@ -36,7 +36,7 @@ export function YogaCard() {
   const active = program && !program.done;
   const scale = active ? scaleFor(program.week) : 1;
   // Today's program sessions (or two defaults), plus the short daily foot-arch routine.
-  const ids = [...(active ? PROGRAM.schedule[(new Date().getDay() + 6) % 7] : ['legs-daily', 'hamstrings']), 'foot-arches'];
+  const ids = [...(active ? PROGRAM.schedule[(new Date().getDay() + 6) % 7] : ['posture-fix', 'legs-daily']), 'foot-arches'];
   const done = new Set(sessions.map((s) => s.routineId));
   return (
     <Section title="Pilates" icon={Flower2} strong
